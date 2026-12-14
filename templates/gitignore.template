@@ -1,0 +1,50 @@
+# Build & Generated Code (NEVER commit lifted game code or binaries)
+build/
+gen/
+*.o
+*.spv
+
+# Python TTS Runtime & Downloaded Models
+tts/.venv/
+tts/models/
+__pycache__/
+*.pyc
+
+# Copyrighted Original Game Files & Extracted Assets
+*.EXE
+*.exe
+*.COM
+*.com
+*.DLL
+*.dll
+*.XLD
+*.xld
+*.GOG
+*.gog
+*.INS
+*.ins
+*.BIN
+*.bin
+*.CUE
+*.cue
+*.CC
+*.cc
+*.PAK
+*.pak
+*.SMK
+*.smk
+*.VOC
+*.voc
+*.MID
+*.mid
+*.png
+*.ppm
+*.bmp
+*.jpg
+
+# Local Temp / Save Files
+SAVES/
+*.SAV
+*.sav
+*.log
+.DS_Store

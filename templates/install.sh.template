@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Bring-your-own-game installer & builder template for retro game modernizations.
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+GAME_NAME="retro-game-linux"
+REQUIRED_EXE="MAIN.EXE"
+DATA_DIR=""
+INSTALL_TTS=1
+INSTALL_DESKTOP=1
+
+for arg in "$@"; do
+    case "$arg" in
+        --no-tts)     INSTALL_TTS=0 ;;
+        --no-desktop) INSTALL_DESKTOP=0 ;;
+        -h|--help)
+            echo "Usage: ./install.sh [/path/to/your/game] [--no-tts] [--no-desktop]"
+            exit 0 ;;
+        *) DATA_DIR="$arg" ;;
+    esac
+done
+
+if [ -z "$DATA_DIR" ]; then
+    read -rp "Enter path to your legal game folder (containing $REQUIRED_EXE): " DATA_DIR
+fi
+DATA_DIR="${DATA_DIR/#\~/$HOME}"
+
+EXE_PATH="$(find "$DATA_DIR" -maxdepth 2 -iname "$REQUIRED_EXE" | head -n 1 || true)"
+if [ -z "$EXE_PATH" ]; then
+    echo "Error: Could not find $REQUIRED_EXE in $DATA_DIR" >&2
+    exit 1
+fi
+
+echo "==> Lifting $EXE_PATH to gen/ ..."
+python3 "$ROOT_DIR/tools/x86_lifter.py" "$EXE_PATH" "$ROOT_DIR/gen"
+
+echo "==> Configuring & building $GAME_NAME with Vulkan + Ninja ..."
+cmake -B "$ROOT_DIR/build" -S "$ROOT_DIR" -GNinja -DGAME_DATA_DIR="$DATA_DIR"
+cmake --build "$ROOT_DIR/build" -j"$(nproc)"
+
+echo "==> Build complete: $ROOT_DIR/build/$GAME_NAME"
